@@ -97,4 +97,4 @@ O layout se adapta a diferentes tamanhos de tela. Grades, navegação, cards de 
 
 ## Autoria
 
-Willian Silva
+Willian da Silva Figueiredo
