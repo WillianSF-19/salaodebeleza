@@ -1,187 +1,264 @@
-function buildWhatsLink(numero, texto){
-  const clean = numero.replace(/[^\d]/g, "");
-  const msg = encodeURIComponent(texto);
-  return `https://wa.me/${clean}?text=${msg}`;
-}
+(() => {
+  "use strict";
 
+  // Configuração
+  const whatsNumber = window.SALAO_WHATS?.numero || "5599999999999";
+  const whatsMessage = "Olá! Vim pelo site do Studio Hair & Co. e gostaria de um horário.";
 
-
-const menuBtn = document.getElementById("menuBtn");
-const menu = document.getElementById("menu");
-if(menuBtn && menu){
-  menuBtn.addEventListener("click", () => {
-    const open = menu.classList.toggle("open");
-    menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
-  });
-  
-
-
-  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
-    menu.classList.remove("open");
-    menuBtn.setAttribute("aria-expanded", "false");
-  }));
-}
-
-
-
-const tabs = document.querySelectorAll(".tab");
-const panels = document.querySelectorAll(".tab-panel");
-
-document.getElementById('tab-estetica')?.setAttribute('aria-label', 'Estética');
-tabs.forEach(tab => {
-  tab.addEventListener("click", () => {
-    const key = tab.dataset.tab;
-    tabs.forEach(t => t.classList.remove("active"));
-    tab.classList.add("active");
-    panels.forEach(p => p.classList.remove("active"));
-    const panel = document.getElementById(`tab-${key}`);
-    if(panel){
-      panel.classList.add("active");
-      
-      panel.setAttribute("tabindex", "-1");
-      panel.focus({ preventScroll:true });
-    }
-  });
-});
-
-
-
-const numero = (window.SALAO_WHATS && window.SALAO_WHATS.numero) || "5599999999999";
-
-
-
-const whatsDefault = document.getElementById("whatsDefault");
-if(whatsDefault){
-  const msg = "Olá! Gostaria de agendar um horário no Studio Hair & Co. Podem me ajudar?";
-  whatsDefault.href = buildWhatsLink(numero, msg);
-}
-
-
-
-const wppFloatBtn = document.getElementById("wppFloatBtn");
-if(wppFloatBtn){
-  const msgFloat = "Olá! Vim pelo site do Studio Hair & Co. e gostaria de um horário.";
-  wppFloatBtn.href = buildWhatsLink(numero, msgFloat);
-}
-
-
-
-const form = document.getElementById("contatoForm");
-const formMsg = document.getElementById("formMsg");
-if(form){
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const data = new FormData(form);
-    const nome = data.get("nome")?.toString().trim();
-    const tel = data.get("telefone")?.toString().trim();
-    const mensagem = data.get("mensagem")?.toString().trim();
-    if(!nome || !tel || !mensagem){
-      formMsg.textContent = "Por favor, preencha todos os campos.";
-      formMsg.style.color = "#b83b63";
-      return;
-    }
-    
-
-
-    const texto = `Olá, sou ${nome}. Meu telefone: ${tel}. Mensagem: ${mensagem}`;
-    window.open(buildWhatsLink(numero, texto), "_blank", "noopener");
-    form.reset();
-    formMsg.textContent = "Abrimos uma conversa no WhatsApp com sua mensagem. Obrigado!";
-    formMsg.style.color = "#1a7f37";
-  });
-}
-
-
-
-const yearEl = document.getElementById("year");
-if(yearEl){ yearEl.textContent = new Date().getFullYear(); }
-
-
-
-(function(){
-  const imgs = Array.from(document.querySelectorAll('.gallery img'));
-  if(!imgs.length) return;
-  let lb, lbImg, closeBtn, prevBtn, nextBtn, current = 0;
-  function markup(){
-    return (
-      '<div class="lightbox-content">'
-      + '<button class="close" aria-label="Fechar (Esc)">×</button>'
-      + '<button class="nav prev btn" aria-label="Anterior">‹</button>'
-      + '<img alt="" />'
-      + '<button class="nav next btn" aria-label="Próxima">›</button>'
-      + '</div>'
-    );
+  function buildWhatsLink(number, message) {
+    const cleanNumber = number.replace(/[^\d]/g, "");
+    return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(message)}`;
   }
-  function ensureLightbox(){
-    if(lb) return;
-    lb = document.createElement('div');
-    lb.className = 'lightbox';
-    lb.setAttribute('role','dialog');
-    lb.setAttribute('aria-modal','true');
-    lb.innerHTML = markup();
-    document.body.appendChild(lb);
-    lbImg = lb.querySelector('img');
-    closeBtn = lb.querySelector('.close');
-    prevBtn = lb.querySelector('.prev');
-    nextBtn = lb.querySelector('.next');
-    lb.addEventListener('click', (e)=>{ if(e.target === lb) close(); });
-    closeBtn.addEventListener('click', close);
-    prevBtn.addEventListener('click', showPrev);
-    nextBtn.addEventListener('click', showNext);
-    document.addEventListener('keydown', (e)=>{
-      if(!lb.classList.contains('open')) return;
-      if(e.key === 'Escape') close();
-      if(e.key === 'ArrowLeft') showPrev();
-      if(e.key === 'ArrowRight') showNext();
+
+  // Menu
+  function initMenu() {
+    const menuButton = document.getElementById("menuBtn");
+    const menu = document.getElementById("menu");
+
+    if (!menuButton || !menu) return;
+
+    function setMenuState(isOpen) {
+      menu.classList.toggle("open", isOpen);
+      menuButton.setAttribute("aria-expanded", String(isOpen));
+      menuButton.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+    }
+
+    menuButton.addEventListener("click", () => {
+      setMenuState(!menu.classList.contains("open"));
     });
 
-    
+    menu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMenuState(false));
+    });
 
-    let sx = 0, sy = 0, ex = 0, ey = 0;
-    const thresh = 40; 
-    lb.addEventListener('touchstart', (e)=>{
-      if(!e.touches || !e.touches.length) return;
-      sx = e.touches[0].clientX;
-      sy = e.touches[0].clientY;
-      ex = sx; ey = sy;
-    }, {passive:true});
-    lb.addEventListener('touchmove', (e)=>{
-      if(!e.touches || !e.touches.length) return;
-      ex = e.touches[0].clientX;
-      ey = e.touches[0].clientY;
-    }, {passive:true});
-    lb.addEventListener('touchend', ()=>{
-      const dx = ex - sx;
-      const dy = ey - sy;
-      if(Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > thresh){
-        if(dx < 0) showNext(); else showPrev();
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && menu.classList.contains("open")) {
+        setMenuState(false);
+        menuButton.focus();
       }
     });
   }
-  function setImageByIndex(idx){
-    current = (idx + imgs.length) % imgs.length;
-    const img = imgs[current];
-    const src = img.getAttribute('data-full') || img.currentSrc || img.src;
-    lbImg.src = src;
-    lbImg.alt = img.alt || '';
+
+  // Abas
+  function initTabs() {
+    const tabList = document.querySelector('[role="tablist"]');
+    if (!tabList) return;
+
+    const tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
+    if (!tabs.length) return;
+
+    function activateTab(selectedTab) {
+      tabs.forEach((tab) => {
+        const isSelected = tab === selectedTab;
+        const panelId = tab.getAttribute("aria-controls");
+        const panel = panelId ? document.getElementById(panelId) : null;
+
+        tab.classList.toggle("active", isSelected);
+        tab.setAttribute("aria-selected", String(isSelected));
+        tab.tabIndex = isSelected ? 0 : -1;
+
+        if (panel) {
+          panel.classList.toggle("active", isSelected);
+          panel.hidden = !isSelected;
+        }
+      });
+    }
+
+    function selectByIndex(index) {
+      const selectedTab = tabs[(index + tabs.length) % tabs.length];
+      activateTab(selectedTab);
+      selectedTab.focus();
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener("click", () => activateTab(tab));
+      tab.addEventListener("keydown", (event) => {
+        switch (event.key) {
+          case "ArrowLeft":
+            event.preventDefault();
+            selectByIndex(index - 1);
+            break;
+          case "ArrowRight":
+            event.preventDefault();
+            selectByIndex(index + 1);
+            break;
+          case "Home":
+            event.preventDefault();
+            selectByIndex(0);
+            break;
+          case "End":
+            event.preventDefault();
+            selectByIndex(tabs.length - 1);
+            break;
+          case "Enter":
+          case " ":
+            event.preventDefault();
+            activateTab(tab);
+            break;
+          default:
+            break;
+        }
+      });
+    });
   }
-  function openAt(index){
-    ensureLightbox();
-    setImageByIndex(index);
-    lb.classList.add('open');
-    document.body.classList.add('no-scroll');
-    closeBtn.focus();
+
+  // Galeria e lightbox
+  function initGallery() {
+    const triggers = Array.from(document.querySelectorAll(".gallery-trigger"));
+    if (!triggers.length) return;
+
+    let currentIndex = 0;
+    let lastTrigger = null;
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchEndX = 0;
+    let touchEndY = 0;
+
+    const lightbox = document.createElement("div");
+    lightbox.className = "lightbox";
+    lightbox.setAttribute("role", "dialog");
+    lightbox.setAttribute("aria-modal", "true");
+    lightbox.setAttribute("aria-label", "Visualização ampliada da galeria");
+
+    const content = document.createElement("div");
+    content.className = "lightbox-content";
+
+    const closeButton = document.createElement("button");
+    closeButton.className = "close";
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Fechar (Esc)");
+    closeButton.textContent = "×";
+
+    const previousButton = document.createElement("button");
+    previousButton.className = "nav prev btn";
+    previousButton.type = "button";
+    previousButton.setAttribute("aria-label", "Anterior");
+    previousButton.textContent = "‹";
+
+    const lightboxImage = document.createElement("img");
+    lightboxImage.alt = "";
+
+    const nextButton = document.createElement("button");
+    nextButton.className = "nav next btn";
+    nextButton.type = "button";
+    nextButton.setAttribute("aria-label", "Próxima");
+    nextButton.textContent = "›";
+
+    content.append(closeButton, previousButton, lightboxImage, nextButton);
+    lightbox.append(content);
+    document.body.append(lightbox);
+
+    function setImage(index) {
+      currentIndex = (index + triggers.length) % triggers.length;
+      const image = triggers[currentIndex].querySelector("img");
+      if (!image) return;
+
+      lightboxImage.src = image.dataset.full || image.currentSrc || image.src;
+      lightboxImage.alt = image.alt;
+    }
+
+    function showPrevious() {
+      setImage(currentIndex - 1);
+    }
+
+    function showNext() {
+      setImage(currentIndex + 1);
+    }
+
+    function openLightbox(index, trigger) {
+      lastTrigger = trigger;
+      setImage(index);
+      lightbox.classList.add("open");
+      document.body.classList.add("no-scroll");
+      closeButton.focus();
+    }
+
+    function closeLightbox() {
+      if (!lightbox.classList.contains("open")) return;
+
+      lightbox.classList.remove("open");
+      document.body.classList.remove("no-scroll");
+      lightboxImage.src = "";
+      lastTrigger?.focus();
+    }
+
+    function trapFocus(event) {
+      if (event.key !== "Tab") return;
+
+      const focusableElements = [closeButton, previousButton, nextButton];
+      const firstElement = focusableElements[0];
+      const lastElement = focusableElements[focusableElements.length - 1];
+
+      if (event.shiftKey && document.activeElement === firstElement) {
+        event.preventDefault();
+        lastElement.focus();
+      } else if (!event.shiftKey && document.activeElement === lastElement) {
+        event.preventDefault();
+        firstElement.focus();
+      }
+    }
+
+    triggers.forEach((trigger, index) => {
+      trigger.addEventListener("click", () => openLightbox(index, trigger));
+    });
+
+    closeButton.addEventListener("click", closeLightbox);
+    previousButton.addEventListener("click", showPrevious);
+    nextButton.addEventListener("click", showNext);
+
+    lightbox.addEventListener("click", (event) => {
+      if (event.target === lightbox) closeLightbox();
+    });
+
+    lightbox.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeLightbox();
+      if (event.key === "ArrowLeft") showPrevious();
+      if (event.key === "ArrowRight") showNext();
+      trapFocus(event);
+    });
+
+    lightbox.addEventListener("touchstart", (event) => {
+      if (!event.touches.length) return;
+      touchStartX = event.touches[0].clientX;
+      touchStartY = event.touches[0].clientY;
+      touchEndX = touchStartX;
+      touchEndY = touchStartY;
+    }, { passive: true });
+
+    lightbox.addEventListener("touchmove", (event) => {
+      if (!event.touches.length) return;
+      touchEndX = event.touches[0].clientX;
+      touchEndY = event.touches[0].clientY;
+    }, { passive: true });
+
+    lightbox.addEventListener("touchend", () => {
+      const horizontalDistance = touchEndX - touchStartX;
+      const verticalDistance = touchEndY - touchStartY;
+
+      if (Math.abs(horizontalDistance) > Math.abs(verticalDistance) && Math.abs(horizontalDistance) > 40) {
+        if (horizontalDistance < 0) showNext();
+        else showPrevious();
+      }
+    });
   }
-  function close(){
-    if(!lb) return;
-    lb.classList.remove('open');
-    document.body.classList.remove('no-scroll');
-    lbImg.src = '';
+
+  // WhatsApp
+  function initWhatsApp() {
+    const whatsButton = document.getElementById("wppFloatBtn");
+    if (whatsButton) {
+      whatsButton.href = buildWhatsLink(whatsNumber, whatsMessage);
+    }
   }
-  function showPrev(){ setImageByIndex(current - 1); }
-  function showNext(){ setImageByIndex(current + 1); }
-  imgs.forEach((img, index) => {
-    img.style.cursor = 'zoom-in';
-    img.addEventListener('click', ()=> openAt(index));
-  });
+
+  // Inicialização
+  function initYear() {
+    const year = document.getElementById("year");
+    if (year) year.textContent = new Date().getFullYear();
+  }
+
+  initMenu();
+  initTabs();
+  initGallery();
+  initWhatsApp();
+  initYear();
 })();
