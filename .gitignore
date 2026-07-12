@@ -1,0 +1,35 @@
+# Sistema operacional
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Editores e IDEs
+.vscode/
+.idea/
+*.code-workspace
+*.swp
+*.swo
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Dependências de ferramentas
+node_modules/
+
+# Caches e relatórios temporários
+.cache/
+.eslintcache
+.stylelintcache
+.htmlvalidatecache
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+lighthouse-report.*
